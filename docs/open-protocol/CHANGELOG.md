@@ -24,6 +24,65 @@ Chronological log of every change affecting **Fallout Forecast**'s native multip
 
 ---
 
+## 2026-12-03 — Maple Hollow layout pass: creek exits, drain and spawn markers moved
+
+- **Versions:** Open Protocol `v1` · `Net.PROTOCOL` `21` (not bumped: no RPC, payload or node path changed)
+- **Tiers affected:** Full (level geometry and markers). Thin: none.
+- **Breaking:** No. Only marker positions and level geometry changed. Markers keep their node names and paths.
+- **Changes:**
+  - `maple_hollow` `drain_spawn` positions (x, z; y 0.06 unless noted):
+    - `Grate` (-39, -34) → (-33, -30.5)
+    - `Grate3` (-39, 30) → (-31.5, 42.5)
+    - `Grate4` (-46.75, -28) → (-46.2, -21), y -2.76, at the foot of a creek bank cut
+    - `Grate5` (-46.75, 5.5) → (-46.2, 9), y -2.76, at the foot of a creek bank cut
+    - `Grate7` (4.5, 28) → (6, 17)
+    - `Grate8` (38, 17.5) → (41, 12)
+  - `maple_hollow` `EnemySpawn4` moved from (-59, -58) to (-56.5, -59.5).
+  - `maple_hollow` shelter areas `Culvert` and `Culvert2`: the centre y changed from -1.58 to -1.40 and the height from 2.42 to 2.10 (x, z and the other sizes are unchanged). They now sit over dry concrete aprons.
+  - The `CreekWater` puddle-layer (layer 5) area no longer covers z -34 ± 5.4 or z 32 ± 5.4 under the two culverts, so players standing on an apron are not `in_puddle`.
+  - New collision geometry:
+    - four dirt ramps (bank cuts) from the east bank down into the creek at z -52, -21, 9 and 50
+    - two flush log crossings over the creek at z -57.5 and 56.5
+    - a back gate in the cemetery's north wall (x 44 to 50), with a spur wall closing the old north-east strip
+    - 30 spruce thickets, each a round collider of radius 1.3 (none of them shelter)
+  - The Maple Hollow canopy `shelter_areas` entries (generated `@Area3D@N` names) were renumbered and some repositioned because forest trees moved. The count is unchanged. Only the `maple_hollow` block of `level-markers.json` was regenerated.
+- **Client action:**
+  - **Thin:** None.
+  - **Full:** Reload `level-markers.json` if you cache Maple Hollow marker positions or shelter and puddle volumes for local exposure checks. Rebuild any exported Maple Hollow collision or navmesh from the current `levels/maple_hollow/level_maple_hollow.tscn`. Look up canopy areas by position, not by their generated names.
+- **Docs updated:** `level-markers.json` (`maple_hollow` block regenerated).
+
+## 2026-12-03 — Harbor Point layout pass: spawn, drain, crate and puddle markers moved
+
+- **Versions:** Open Protocol `v1` · `Net.PROTOCOL` `21` (not bumped: no RPC, payload or node-path format changed)
+- **Tiers affected:** Full (bundled Harbor geometry and markers). Thin: none.
+- **Breaking:** No. Clients that ship their own copy of Harbor geometry or `level-markers.json` show the old layout until they re-export.
+- **Changes (map `harbor`, `level-markers.json` regenerated):**
+  - `enemy_spawn`: 15 → 14 markers, all moved to the district edge, at least 12 m from every shelter area: `(-48,-60.5) (-38,-59.5) (-27,-61.5) (33,-59.5) (60.5,-53) (62.5,-23) (59,-4) (62,60) (31,62.5) (0.5,60.2) (-23.5,62.8) (-36,53) (-61.5,-13) (-62,10.5)` (x, z; y 0.08). Node names `EnemySpawn` … `EnemySpawn14`; `EnemySpawn15` no longer exists.
+  - `drain_spawn`: all 10 moved (same names `Grate` … `Grate10`): `(-26,-16) (-8,-17) (22,-15) (34,-7) (-60,-5) (-61,-45) (44,-62) (-9.5,62.5) (28,24.5) (8,-19.5)` (y 0.02).
+  - `crate_spawn`: `CrateSpawn8` (8.9, 23) → (9.5, 30.2), `CrateSpawn12` (14, 51) → (13.5, 49.5), `CrateSpawn13` (-49, 53) → (-44.5, 53.2).
+  - `puddles`: `Pool4` (2,-32) r2 → (3,-27) r2; `Pool6` (55,-33) r3 → (58.5,-40) r2.4; `Pool9` (34,0) r2.8 → (36,-7) r2.6; `Pool13` (32,48) r3.5 → (40,50) r3; `Pool15` (44,54) r2.5 → (42,59) r2.2; new `Pool18` (-18,-47) r1.9. `sync_key` paths follow the names, so `_sync_puddles` dictionaries now carry 18 Harbor keys.
+  - `shelter_areas`: canopies `WindbreakPine4/CanopyShelter` (59,-17) → (45,-18) and `WindbreakPine5/CanopyShelter` (7,51) → (-4,46).
+  - Geometry (no marker): both hammerhead crane bases lost their 0.8 m plinth, so `CraneBase` shelters are walk-in at deck level. New collision: an evacuation gangway between West Pier and Rescue Pier at z 27.6–30.4 with a basin ramp up to it at x -42.9, 22 jersey barriers (1.05 m), 11 two-high crate piles (2.6 m), two railhead trailers backed onto the cannery north walls (z -57.4 to -55) and a 0.92 m packing line in the Cannery Packing Floor. The moored shrimp boat at (-46.5, 34) moved to (-46.5, 37.2).
+- **Client action:**
+  - **Thin:** None.
+  - **Full:** Reload `level-markers.json` for Harbor (drop any cached `EnemySpawn15`, add `Pool18`). Clients that export Harbor collision, navmesh or physics from `levels/harbor/level_harbor.tscn` must re-export it. The old crane plinths and the open water between the piers are gone, and the new cover blocks movement and shots.
+- **Docs updated:** `level-markers.json` (Harbor block only; the other maps are unchanged).
+
+## 2026-12-03 — Pinecrest layout pass: moved spawn, drain and puddle markers
+
+- **Versions:** Open Protocol `v1` · `Net.PROTOCOL` `21` (not bumped: no RPC, payload or node path changed)
+- **Tiers affected:** Full (level data), Server config. Thin is unaffected.
+- **Breaking:** No. Node names and paths are unchanged; only positions moved, so `WeatherManager._sync_puddles` keys (`/root/Main/Level/Puddles/<name>`) still match.
+- **Changes:** (`docs/open-protocol/level-markers.json`, map `pinecrest`)
+  - `enemy_spawn` `CulDeSacNorth`: `(-8, 0, -62)` → `(3, 0, -63.5)` (was inside the `HouseNorthWestCarport` shelter; now behind House North at the north fence).
+  - `drain_spawn` (names keep their old coordinate suffixes): `Drain-40_4` `(-40, 0, 4)` → `(-38, 0, -3)`; `Drain-12_-4` `(-12, 0, -4)` → `(-16, 0, -3)`; `Drain14_4` `(14, 0, 4)` → `(17, 0, -1)`; `Drain46_-4` `(46, 0, -4)` → `(55, 0, -2)`; `Drain-50_8` `(-50, 0, 8.5)` → `(-48, 0, 0.5)`.
+  - `puddles` (same `max_radius`, grow and dry times): `LotE` `(16, 0, 40)` → `(31.5, 0, 22)`; `Park` `(-40, 0, -36)` → `(-44, 0, -17.5)`.
+  - New static collision (server-side, not markers): interior cover built by `props/borders/pinecrest/pinecrest_border.gd` (`_build_combat_cover`), side/back doors cut into the three Pinecrest garages, and a re-baked Pinecrest NavigationMesh. Shelter areas, crate spawns, decon showers, vending stations, player spawns and the boss anchor did not move.
+- **Client action:**
+  - **Thin:** None.
+  - **Full:** Reload Pinecrest marker positions from the regenerated `level-markers.json` (drains, `CulDeSacNorth`, puddles `LotE` and `Park`). If you ship your own Pinecrest collision or navmesh for client-side prediction, re-export it; server collision is authoritative either way.
+- **Docs updated:** `level-markers.json` (Pinecrest drain/enemy spawn and puddle positions only).
+
 ## 2026-12-03 — Tarp removed
 
 - **Versions:** Open Protocol `v1` · `Net.PROTOCOL` `21` (ships in the same release as replicated crouch below, so no separate bump)
